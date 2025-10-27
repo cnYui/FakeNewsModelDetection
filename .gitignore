@@ -1,0 +1,155 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+PIPFILE.lock
+
+# PyTorch
+*.pth
+*.pt
+*.ckpt
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environment
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# macOS Archive Utility files
+__MACOSX/
+
+# Project specific
+feature_cache/
+model_cache/
+semantic_cache/
+*.log
+!README.md
+
+# Large model files (keep structure but ignore actual model weights)
+pretrained_models/*/*.bin
+pretrained_models/*/*.safetensors
+pretrained_models/*/*.h5
+pretrained_models/*/*.msgpack
+pretrained_models/*/.cache/
+
+# Data files (keep small sample data, ignore large datasets)
+data/
+datasets/
+*/data/
+*/datasets/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.webp
+!default_image.jpg
+!*/default_image.jpg
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Logs
+logs/
+*.log
+
+# Results and outputs
+results/
+output/
+experiments/
+evaluation_results/
+predictions/
+
+# Checkpoints and model outputs
+checkpoints/*.pth
+checkpoints/*.pt
+checkpoints/*.ckpt
+checkpoints/*.bin
+checkpoints/*.safetensors
+!checkpoints/README.md
+!checkpoints/.gitkeep
+
+# Dataset files
+*.tsv
+*.csv
+!requirements.txt
+!README.txt
+!**/config*.yaml
+!**/training_config.yaml
+
+# Cache directories
+.cache/
+.pytest_cache/
+
+# Weights & Biases
+wandb/
+
+# TensorBoard logs
+runs/
+tensorboard_logs/
+
+# Backup files
+*.bak
+*.backup
+
+# Node modules (if any frontend dependencies)
+node_modules/
+
+# Test outputs
+test_results/
+*.test.log
+
+# User uploads and generated content
+uploads/
+pictures/ablation*/
+pictures/after/
+pictures/before/
+
+# JSON files (except config files)
+*.json
+!**/config*.json
+!package.json
+!user.json

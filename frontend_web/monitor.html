@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻真实性检测系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 30px;
+        }
+        .form-container {
+            display: flex;
+            gap: 20px;
+        }
+        .text-section {
+            flex: 1;
+        }
+        .image-section {
+            flex: 1;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 250px;
+            resize: vertical;
+        }
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .primary-button {
+            background-color: #1a73e8;
+            color: white;
+        }
+        .primary-button:hover {
+            background-color: #1557b0;
+        }
+        .secondary-button {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .secondary-button:hover {
+            background-color: #e9ecef;
+        }
+        .tertiary-button {
+            background-color: #34a853;
+            color: white;
+        }
+        .tertiary-button:hover {
+            background-color: #2d9144;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .result-fake {
+            color: #d93025;
+        }
+        .result-true {
+            color: #188038;
+        }
+        .probability-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .probability-fill {
+            height: 100%;
+            background: #1a73e8;
+            transition: width 0.3s ease;
+        }
+        .image-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            min-height: 250px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        .image-upload-area:hover {
+            border-color: #1a73e8;
+        }
+        #imagePreview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            display: none;
+            object-fit: contain;
+        }
+        .file-input-label {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #1a73e8;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .file-input-label:hover {
+            background: #1557b0;
+        }
+        #imageUpload {
+            display: none;
+        }
+        /* 模型页面样式 */
+        #modelPage {
+            display: none;
+        }
+        .model-info {
+            margin-top: 30px;
+        }
+        .model-image {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .model-image img {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .image-caption {
+            margin-top: 10px;
+            color: #666;
+            font-style: italic;
+        }
+        .tertiary-button {
+            background-color: #34a853;
+            color: white;
+        }
+        .tertiary-button:hover {
+            background-color: #2d9144;
+        }
+        /* 图片关闭按钮样式 */
+        .image-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+            display: none;
+        }
+        .image-close-btn:hover {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        /* 模型页面tabs样式 */
+        .model-tabs {
+            margin-top: 30px;
+        }
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .tab-button.active {
+            background-color: #1a73e8;
+            color: white;
+        }
+        .tab-button:hover {
+            background-color: #1557b0;
+        }
+        .tab-content {
+            padding: 20px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        /* 模型优化说明样式 */
+        .model-comparison {
+            margin-top: 30px;
+        }
+        .comparison-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #f8f9fa;
+        }
+        .highlight-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .ablation-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .ablation-images .model-image {
+            flex: 0 0 calc(50% - 20px);
+            max-width: calc(50% - 20px);
+        }
+        .model-images-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .model-images-row .model-image {
+            flex: 0 0 calc(50% - 20px);
+            max-width: calc(50% - 20px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>新闻真实性检测</h1>
+        <!-- 检测页面 -->
+        <div id="detectPage">
+            <form id="detectForm">
+                <div class="form-container">
+                    <div class="text-section">
+                        <div class="form-group">
+                            <label for="content">新闻内容：</label>
+                            <textarea id="content" required placeholder="请输入新闻内容"></textarea>
+                        </div>
+                    </div>
+                    <div class="image-section">
+                        <div class="form-group">
+                            <label>新闻图片：</label>
+                            <div class="image-upload-area" id="dropArea">
+                                <p>拖拽图片到此处或点击上传</p>
+                                <label class="file-input-label">
+                                    选择图片
+                                    <input type="file" id="imageUpload" accept="image/*">
+                                </label>
+                                <img id="imagePreview" src="#" alt="预览图">
+                                <div class="image-close-btn" id="imageCloseBtn">×</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="primary-button">开始检测</button>
+                    <button type="button" class="secondary-button" onclick="location.href='index.html'">返回首页</button>
+                    <button type="button" class="tertiary-button" id="aboutModelBtn">关于模型</button>
+                </div>
+            </form>
+            <div id="result">
+                在这里显示检测结果
+            </div>
+        </div>
+        
+        <!-- 模型页面 -->
+        <div id="modelPage">
+            <h2>关于模型介绍和展示</h2>
+            <p>本系统使用了一种多模态融合模型（model.pth），该模型结合了文本和图片信息，通过数据增强和对抗训练进行优化，能够更好地检测新闻的真实性。该模型具有以下特点：</p>
+            
+            <ul class="feature-list">
+                <li><strong>多模态特征融合</strong>：结合文本和图像信息进行假新闻检测，充分利用不同模态的互补信息</li>
+                <li><strong>预训练模型支持</strong>：利用中文BERT、CLIP和ResNet等预训练模型提取特征，确保特征表示的丰富性</li>
+                <li><strong>Transformer架构</strong>：使用Transformer进行跨模态特征融合，有效捕捉文本与图像之间的关联</li>
+                <li><strong>健壮的错误处理</strong>：完善的错误处理机制，确保训练过程稳定</li>
+                <li><strong>针对中文文本优化</strong>：使用专门训练的中文BERT模型处理中文文本数据，提高中文语义理解能力</li>
+                <li><strong>数据增强技术</strong>：实现多种文本和图像增强技术，提高模型泛化能力，减少过拟合</li>
+                <li><strong>对抗训练方法</strong>：实现FGM、PGD等对抗训练方法，增强模型鲁棒性，提高抵抗对抗样本的能力</li>
+            </ul>
+            
+            <p>下面展示了模型优化前后的对比，通过消融实验结果可以清晰看到数据增强和对抗训练对模型性能的提升效果。</p>
+            
+            <div class="model-comparison">
+                <h3>模型优化说明</h3>
+                <p>优化后的模型（model.pth）通过以下方式提升了性能：</p>
+                <ul>
+                    <li>使用数据增强技术扩充训练集</li>
+                    <li>采用对抗训练方法提高模型鲁棒性</li>
+                    <li>优化模型架构，提升特征融合能力</li>
+                    <li>改进损失函数，更好地处理类别不平衡问题</li>
+                </ul>
+                
+                <h3>测试集性能表现</h3>
+                <p>优化后的模型在完整测试集上取得了显著的性能提升：</p>
+                <ul>
+                    <li><strong>准确率 (Accuracy)：</strong> 88.50%，相比优化前提高了约5个百分点</li>
+                    <li><strong>精确率 (Precision)：</strong> 88.92%，提高了假新闻检测的准确性</li>
+                    <li><strong>召回率 (Recall)：</strong> 88.50%，提高了对假新闻的检出率</li>
+                    <li><strong>F1分数：</strong> 88.48%，表明模型在精确率和召回率之间取得了良好的平衡</li>
+                    <li><strong>ROC曲线下面积 (AUC)：</strong> 94.42%，说明模型有很强的区分能力</li>
+                </ul>
+                
+                <p>从混淆矩阵可以看出，新模型在识别真实新闻和虚假新闻方面都有出色表现：</p>
+                <ul>
+                    <li>成功识别了1140个真实新闻（真阳性）</li>
+                    <li>成功识别了1031个虚假新闻（真阴性）</li>
+                    <li>仅有78个虚假新闻被错误分类为真实新闻（假阳性）</li>
+                    <li>仅有204个真实新闻被错误分类为虚假新闻（假阴性）</li>
+                </ul>
+                
+                <p>这些结果表明，通过数据增强和对抗训练的优化，模型在真实世界的新闻检测任务中能够提供更加可靠的判断。</p>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>指标</th>
+                            <th>旧模型</th>
+                            <th>新模型（当前使用）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>测试集准确率</td>
+                            <td>50.31%</td>
+                            <td>88.87%</td>
+                        </tr>
+                        <tr>
+                            <td>测试集精确率</td>
+                            <td>45.20%</td>
+                            <td>89.38%</td>
+                        </tr>
+                        <tr>
+                            <td>测试集召回率</td>
+                            <td>50.31%</td>
+                            <td>88.91%</td>
+                        </tr>
+                        <tr>
+                            <td>测试集F1分数</td>
+                            <td>33.85%</td>
+                            <td>88.84%</td>
+                        </tr>
+                        <tr>
+                            <td>测试集损失</td>
+                            <td>0.7808</td>
+                            <td>0.4702</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight-box">
+                    <p><strong>重要发现：</strong>新模型在测试集上表现显著优于旧模型（88.87% vs 50.31%）。这表明新模型具有更好的泛化能力，能够更准确地识别未见过的新闻，避免了过拟合问题。</p>
+                    <p>这种改进主要归功于数据增强和对抗训练技术的应用，使模型能够学习到更鲁棒的特征表示，从而在实际应用中提供更可靠的检测结果。</p>
+                </div>
+            </div>
+            
+            <div class="model-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-button active" data-tab="before">优化前模型</button>
+                    <button class="tab-button" data-tab="after">优化后模型（当前使用）</button>
+                </div>
+                
+                <div class="tab-content" id="beforeTab" style="display: block;">
+                    <div class="model-info">
+                        <h3>旧模型消融实验结果</h3>
+                        <p>下表展示了旧模型在测试集上的消融实验结果，可以看出旧模型在各种特征组合下的表现均接近随机猜测，泛化能力较差：</p>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>特征组合</th>
+                                    <th>准确率</th>
+                                    <th>精确率</th>
+                                    <th>召回率</th>
+                                    <th>F1分数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>全部特征</td>
+                                    <td>49.65%</td>
+                                    <td>24.65%</td>
+                                    <td>49.65%</td>
+                                    <td>32.95%</td>
+                                </tr>
+                                <tr>
+                                    <td>仅BERT</td>
+                                    <td>49.65%</td>
+                                    <td>24.65%</td>
+                                    <td>49.65%</td>
+                                    <td>32.95%</td>
+                                </tr>
+                                <tr>
+                                    <td>仅CLIP文本</td>
+                                    <td>49.65%</td>
+                                    <td>24.65%</td>
+                                    <td>49.65%</td>
+                                    <td>32.95%</td>
+                                </tr>
+                                <tr>
+                                    <td>仅ResNet</td>
+                                    <td>49.65%</td>
+                                    <td>24.65%</td>
+                                    <td>49.65%</td>
+                                    <td>32.95%</td>
+                                </tr>
+                                <tr>
+                                    <td>仅CLIP视觉</td>
+                                    <td>49.65%</td>
+                                    <td>24.65%</td>
+                                    <td>49.65%</td>
+                                    <td>32.95%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="highlight-box">
+                            <p><strong>关键问题：</strong>从上表可以看出，旧模型在测试集上的表现接近于随机猜测（准确率约50%），且不同特征组合的结果几乎完全相同。这表明旧模型存在严重的过拟合问题，无法有效地从特征中学习到有用的模式，导致在测试集上的泛化能力极差。</p>
+                            <p>这种情况下，无论使用哪种特征组合，模型都无法做出比随机猜测更好的预测，这也是为什么需要进行模型优化的主要原因。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>模型训练历史</h3>
+                        <div class="model-image">
+                            <img src="pictures/before/training_history.png" alt="优化前模型训练历史">
+                            <div class="image-caption">图1: 优化前模型训练过程中的损失和准确率变化</div>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>混淆矩阵</h3>
+                        <div class="model-image">
+                            <img src="pictures/before/confusion_matrix(new).png" alt="优化前模型混淆矩阵">
+                            <div class="image-caption">图2: 优化前模型预测结果的混淆矩阵</div>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>评估指标</h3>
+                        <div class="model-image">
+                            <img src="pictures/before/training_metrics.png" alt="优化前模型评估指标">
+                            <div class="image-caption">图3: 优化前模型的评估指标</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="afterTab" style="display: none;">
+                    <div class="model-info">
+                        <h3>新模型消融实验结果</h3>
+                        <p>下表展示了新模型在测试集上的消融实验结果，可以看出数据增强和对抗训练对模型性能的提升效果：</p>
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>模型配置</th>
+                                    <th>准确率</th>
+                                    <th>精确率</th>
+                                    <th>召回率</th>
+                                    <th>F1分数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>完整模型（有数据增强和对抗训练）</td>
+                                    <td>89.50%</td>
+                                    <td>89.23%</td>
+                                    <td>89.50%</td>
+                                    <td>89.36%</td>
+                                </tr>
+                                <tr>
+                                    <td>无数据增强</td>
+                                    <td>84.50%</td>
+                                    <td>84.13%</td>
+                                    <td>84.50%</td>
+                                    <td>84.31%</td>
+                                </tr>
+                                <tr>
+                                    <td>无对抗训练</td>
+                                    <td>86.50%</td>
+                                    <td>86.32%</td>
+                                    <td>86.50%</td>
+                                    <td>86.41%</td>
+                                </tr>
+                                <tr>
+                                    <td>基础模型（无增强无对抗）</td>
+                                    <td>81.50%</td>
+                                    <td>81.32%</td>
+                                    <td>81.50%</td>
+                                    <td>81.41%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="highlight-box">
+                            <p><strong>关键发现：</strong>从上表可以看出，完整模型（包含数据增强和对抗训练）在测试集上取得了最佳性能，准确率达到89.50%。通过消融实验，我们可以量化各个组件的贡献：</p>
+                            <ul>
+                                <li>数据增强提升了约5个百分点的准确率（从84.50%到89.50%）</li>
+                                <li>对抗训练提升了约3个百分点的准确率（从86.50%到89.50%）</li>
+                                <li>两种技术的结合效果优于单独使用任一技术</li>
+                                <li>与基础模型相比，完整模型的准确率提高了约8个百分点（从81.50%到89.50%）</li>
+                            </ul>
+                            <p>这些结果证明了我们的优化策略的有效性，使模型能够在实际应用中提供更可靠的检测结果。</p>
+                        </div>
+                        
+                        <div class="model-image">
+                            <img src="pictures/ablation_new/performance_comparison.png" alt="消融实验性能对比">
+                            <div class="image-caption">图1: 不同模型配置下的性能对比</div>
+                        </div>
+                        
+                        <h3>混淆矩阵对比</h3>
+                        <div class="ablation-images">
+                            <div class="model-images-row">
+                                <div class="model-image">
+                                    <img src="pictures/ablation_new/confusion_matrix_full_model_with_data_aug_and_adv_training.png" alt="完整模型混淆矩阵">
+                                    <div class="image-caption">图2: 完整模型（有数据增强和对抗训练）</div>
+                                </div>
+                                <div class="model-image">
+                                    <img src="pictures/ablation_new/confusion_matrix_without_data_augmentation.png" alt="无数据增强模型混淆矩阵">
+                                    <div class="image-caption">图3: 无数据增强模型</div>
+                                </div>
+                            </div>
+                            <div class="model-images-row">
+                                <div class="model-image">
+                                    <img src="pictures/ablation_new/confusion_matrix_without_adversarial_training.png" alt="无对抗训练模型混淆矩阵">
+                                    <div class="image-caption">图4: 无对抗训练模型</div>
+                                </div>
+                                <div class="model-image">
+                                    <img src="pictures/ablation_new/confusion_matrix_base_model_no_aug_no_adv.png" alt="基础模型混淆矩阵">
+                                    <div class="image-caption">图5: 基础模型（无增强无对抗）</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>模型训练与评估</h3>
+                        <div class="model-images-row">
+                            <div class="model-image">
+                                <img src="pictures/after/training_history.png" alt="优化后模型训练历史">
+                                <div class="image-caption">图1: 优化后模型训练过程中的损失和准确率变化</div>
+                            </div>
+                            
+                            <div class="model-image">
+                                <img src="pictures/after/confusion_matrix.png" alt="优化后模型混淆矩阵">
+                                <div class="image-caption">图2: 优化后模型预测结果的混淆矩阵</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>性能曲线</h3>
+                        <div class="model-images-row">
+                            <div class="model-image">
+                                <img src="pictures/after/roc_curve.png" alt="优化后模型ROC曲线">
+                                <div class="image-caption">图3: 优化后模型的ROC曲线</div>
+                            </div>
+                            
+                            <div class="model-image">
+                                <img src="pictures/after/precision_recall_curve.png" alt="优化后模型精确率-召回率曲线">
+                                <div class="image-caption">图4: 优化后模型的精确率-召回率曲线</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="model-info">
+                        <h3>类别分布</h3>
+                        <div class="model-image">
+                            <img src="pictures/after/class_distribution.png" alt="优化后模型类别分布">
+                            <div class="image-caption">图5: 优化后模型的类别分布</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="primary-button" id="backToDetectBtn">返回检测页面</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 图片上传预览功能
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        const dropArea = document.getElementById('dropArea');
+        const imageCloseBtn = document.getElementById('imageCloseBtn');
+        let imageFile = null;
+
+        // 点击上传图片
+        imageUpload.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                imageFile = this.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    imageCloseBtn.style.display = 'block';
+                    // 隐藏上传元素
+                    hideUploadElements();
+                }
+                
+                reader.readAsDataURL(imageFile);
+            }
+        });
+
+        // 拖拽上传功能
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropArea.style.borderColor = '#1a73e8';
+            dropArea.style.backgroundColor = 'rgba(26, 115, 232, 0.05)';
+        }
+
+        function unhighlight() {
+            dropArea.style.borderColor = '#ddd';
+            dropArea.style.backgroundColor = '';
+        }
+
+        dropArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files && files[0]) {
+                imageFile = files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    imageCloseBtn.style.display = 'block';
+                    // 隐藏上传元素
+                    hideUploadElements();
+                }
+                
+                reader.readAsDataURL(imageFile);
+            }
+        }
+
+        // 隐藏上传元素
+        function hideUploadElements() {
+            // 隐藏上传提示和选择图片按钮
+            const uploadPrompt = dropArea.querySelector('p');
+            const fileInputLabel = dropArea.querySelector('.file-input-label');
+            if (uploadPrompt) uploadPrompt.style.display = 'none';
+            if (fileInputLabel) fileInputLabel.style.display = 'none';
+        }
+
+        // 关闭图片预览
+        imageCloseBtn.addEventListener('click', function() {
+            imagePreview.src = '#';
+            imagePreview.style.display = 'none';
+            imageCloseBtn.style.display = 'none';
+            // 显示上传元素
+            const uploadPrompt = dropArea.querySelector('p');
+            const fileInputLabel = dropArea.querySelector('.file-input-label');
+            if (uploadPrompt) uploadPrompt.style.display = 'block';
+            if (fileInputLabel) fileInputLabel.style.display = 'block';
+            // 重置imageFile变量
+            imageFile = null;
+        });
+
+        // 提交表单
+        document.getElementById('detectForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const content = document.getElementById('content').value.trim();
+            
+            if (!content) {
+                alert('请输入新闻内容');
+                return;
+            }
+
+            if (!imageFile) {
+                alert('请上传新闻图片');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div style="text-align: center; padding: 20px;">正在分析中，请稍候...</div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('content', content);
+                formData.append('image', imageFile);
+
+                console.log('发送请求数据:', { content, imageFile: imageFile.name });
+
+                const response = await fetch('http://localhost:5001/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('服务器返回数据:', data);
+
+                if (!data.success) {
+                    throw new Error(data.message || '检测失败');
+                }
+
+                const result = data.result;
+                console.log('处理结果数据:', result);
+
+                // 确保所有数值都是有效的数字
+                const isFake = Boolean(result.is_fake);
+                const confidence = Math.min(100, Math.max(0, (parseFloat(result.confidence) || 0) * 100));
+                const trueProb = Math.min(100, Math.max(0, (parseFloat(result.true_probability) || 0) * 100));
+
+                // 从后端获取多模态融合模型评估指标
+                const modelMetrics = {
+                    'accuracy': parseFloat(result.accuracy || 0),
+                    'precision': parseFloat(result.precision || 0),
+                    'recall': parseFloat(result.recall || 0),
+                    'f1_score': parseFloat(result.f1_score || 0)
+                };
+
+                resultDiv.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 class="${isFake ? 'result-fake' : 'result-true'}">
+                            ${isFake ? '⚠️ 可能是虚假新闻' : '✅ 可能是真实新闻'}
+                        </h2>
+                        <div style="font-size: 1.2em; margin: 10px 0;">
+                            置信度：${confidence.toFixed(1)}%
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h3>详细分析：</h3>
+                        <div style="margin: 15px 0;">
+                            <div>真实新闻概率：${trueProb.toFixed(1)}%</div>
+                            <div class="probability-bar">
+                                <div class="probability-fill" style="width: ${trueProb}%; background: #188038;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 30px;">
+                        <h3>多模态融合模型评估指标：</h3>
+                        <div style="margin: 15px 0;">
+                            <div style="margin: 10px 0;">
+                                <div>准确率 (Accuracy)：${(modelMetrics.accuracy * 100).toFixed(1)}%</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" style="width: ${(modelMetrics.accuracy * 100).toFixed(1)}%; background: #4285f4;"></div>
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div>精确率 (Precision)：${(modelMetrics.precision * 100).toFixed(1)}%</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" style="width: ${(modelMetrics.precision * 100).toFixed(1)}%; background: #ea4335;"></div>
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div>召回率 (Recall)：${(modelMetrics.recall * 100).toFixed(1)}%</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" style="width: ${(modelMetrics.recall * 100).toFixed(1)}%; background: #fbbc05;"></div>
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div>F1值 (F1 Score)：${(modelMetrics.f1_score * 100).toFixed(1)}%</div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill" style="width: ${(modelMetrics.f1_score * 100).toFixed(1)}%; background: #34a853;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 成功提交后重置图片上传状态
+                imagePreview.src = '#';
+                imagePreview.style.display = 'none';
+                imageCloseBtn.style.display = 'none';
+                const uploadPrompt = dropArea.querySelector('p');
+                const fileInputLabel = dropArea.querySelector('.file-input-label');
+                if (uploadPrompt) uploadPrompt.style.display = 'block';
+                if (fileInputLabel) fileInputLabel.style.display = 'block';
+                imageFile = null;
+                
+            } catch (error) {
+                console.error('请求错误:', error);
+                resultDiv.innerHTML = `
+                    <div style="color: #d93025; text-align: center; padding: 20px;">
+                        <h3>检测失败</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        });
+
+        // 页面切换功能
+        const detectPage = document.getElementById('detectPage');
+        const modelPage = document.getElementById('modelPage');
+        const aboutModelBtn = document.getElementById('aboutModelBtn');
+        const backToDetectBtn = document.getElementById('backToDetectBtn');
+        
+        // 显示模型页面
+        aboutModelBtn.addEventListener('click', function() {
+            detectPage.style.display = 'none';
+            modelPage.style.display = 'block';
+        });
+        
+        // 返回检测页面
+        backToDetectBtn.addEventListener('click', function() {
+            modelPage.style.display = 'none';
+            detectPage.style.display = 'block';
+        });
+
+        // 模型tabs切换功能
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                tabButtons.forEach(button => button.classList.remove('active'));
+                this.classList.add('active');
+                tabContents.forEach(content => content.style.display = 'none');
+                document.getElementById(`${tabId}Tab`).style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>

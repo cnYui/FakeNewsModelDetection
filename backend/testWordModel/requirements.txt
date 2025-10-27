@@ -1,0 +1,26 @@
+# PyTorch及相关库 - 适用于Python 3.8.10和CUDA 12.8环境（RTX 3090）
+torch==2.1.2
+torchvision==0.16.2
+torchaudio==2.1.2
+
+# Hugging Face相关库
+transformers==4.35.2
+tokenizers==0.14.1
+accelerate==0.25.0
+
+# 数据处理库
+pandas==2.0.3
+numpy==1.24.4
+scikit-learn==1.3.2
+Pillow==10.0.1
+
+# 可视化和进度显示
+matplotlib==3.7.3
+seaborn==0.13.0
+tqdm==4.66.1
+
+# 其他依赖
+requests==2.31.0
+pyyaml==6.0.1
+tensorboard==2.14.0
+psutil==5.9.6

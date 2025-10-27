@@ -1,0 +1,74 @@
+/* Reset default browser styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f8ff; /* 浅蓝色背景 */
+    color: #333; /* 深色文字，便于阅读 */
+    padding: 20px;
+}
+
+h1, h2, h3 {
+    color: #1e3d58; /* 深蓝色标题 */
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    background-color: #ffffff; /* 白色背景 */
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+input, button, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #b0c4de; /* 浅蓝色边框 */
+    border-radius: 5px;
+    background-color: #f0f8ff; /* 浅蓝色输入框背景 */
+    font-size: 16px;
+    color: #333;
+}
+
+input:focus, textarea:focus {
+    border-color: #1e3d58; /* 深蓝色聚焦边框 */
+    outline: none;
+}
+
+button {
+    background-color: #1e3d58; /* 深蓝色按钮 */
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #1c6b8c; /* 按钮悬浮时变成较浅的蓝色 */
+}
+
+textarea {
+    resize: none;
+    height: 150px;
+}
+
+p {
+    text-align: center;
+    color: #1e3d58; /* 深蓝色文本 */
+}
+
+/* 弹窗 */
+#message {
+    color: green;
+    text-align: center;
+    font-size: 14px;
+}

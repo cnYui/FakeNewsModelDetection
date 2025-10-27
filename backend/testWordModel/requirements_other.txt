@@ -1,0 +1,9 @@
+transformers==4.27.0
+tokenizers==0.13.2
+pandas==1.5.3
+numpy==1.24.2
+scikit-learn==1.2.2
+Pillow==9.4.0
+matplotlib==3.7.1
+seaborn==0.12.2
+tqdm==4.65.0
